@@ -1,5 +1,7 @@
 # PBL Program Intelligence and Grant Reporting Assistant
 
+[View the live Mantra4Change assignment demo (September 2025)](https://mantra4change.anujdev.in/?month=2025-09)
+
 A program lead can review monthly school participation, inspect a district or block that needs attention, and track a follow-up with its owner and due date. A grant reviewer can produce a donor section covering outcomes, spending, milestones, and supporting evidence. The July–September 2025 dataset, finance units, and media are synthetic.
 
 ## Run locally
