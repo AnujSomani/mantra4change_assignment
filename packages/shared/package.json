@@ -1,0 +1,5 @@
+{
+  "name": "@pbl/shared",
+  "private": true,
+  "type": "module"
+}

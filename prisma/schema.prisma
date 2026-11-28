@@ -1,0 +1,179 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../apps/api/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model District {
+  name   String          @id
+  blocks Block[]
+  grants GrantDistrict[]
+}
+
+model Block {
+  name         String   @id
+  districtName String
+  district     District @relation(fields: [districtName], references: [name])
+  schools      School[]
+}
+
+model School {
+  code      String            @id
+  name      String
+  blockName String
+  block     Block             @relation(fields: [blockName], references: [name])
+  responses MonthlyResponse[]
+}
+
+model MonthlyResponse {
+  schoolCode        String
+  month             String
+  school            School   @relation(fields: [schoolCode], references: [code])
+  submittedAt       DateTime
+  conducted         Boolean
+  evidenceSubmitted Boolean
+  classesLabel      String
+  subjectLabel      String
+  enr6              Int
+  s6                Int
+  m6                Int
+  enr7              Int
+  s7                Int
+  m7                Int
+  enr8              Int
+  s8                Int
+  m8                Int
+  totalEnrollment   Int
+  totalAttendance   Int
+  csvAttendanceRate Float
+  csvRiskStatus     String
+
+  @@id([schoolCode, month])
+  @@index([month])
+}
+
+model Grant {
+  code        String             @id
+  name        String
+  donor       String
+  periodStart DateTime           @db.Date
+  periodEnd   DateTime           @db.Date
+  districts   GrantDistrict[]
+  finance     FinanceLine[]
+  reports     GrantMonthReport[]
+  media       MediaAsset[]
+}
+
+model GrantDistrict {
+  grantCode    String
+  districtName String
+  grant        Grant    @relation(fields: [grantCode], references: [code])
+  district     District @relation(fields: [districtName], references: [name])
+
+  @@id([grantCode, districtName])
+}
+
+model FinanceLine {
+  grantCode         String
+  month             String
+  budgetLine        String
+  approvedUnits     Int
+  monthlyUsed       Int
+  cumulativeUsed    Int
+  csvCumulativeRate Float
+  note              String
+  grant             Grant  @relation(fields: [grantCode], references: [code])
+
+  @@id([grantCode, month, budgetLine])
+}
+
+model GrantMonthReport {
+  grantCode           String
+  month               String
+  periodEnd           DateTime    @db.Date
+  dueDate             DateTime    @db.Date
+  reportStatus        String
+  milestoneSummaryRaw String
+  providedDraftText   String
+  providedStats       Json
+  grant               Grant       @relation(fields: [grantCode], references: [code])
+  milestones          Milestone[]
+
+  @@id([grantCode, month])
+}
+
+model Milestone {
+  grantCode String
+  month     String
+  name      String
+  status    String
+  ownerRole String
+  report    GrantMonthReport @relation(fields: [grantCode, month], references: [grantCode, month])
+
+  @@id([grantCode, month, name])
+}
+
+model MediaAsset {
+  recordId      String  @id
+  type          String
+  grantCode     String
+  month         String
+  districtLabel String
+  title         String
+  caption       String
+  relativePath  String
+  usageNote     String
+  isSynthetic   Boolean @default(true)
+  grant         Grant   @relation(fields: [grantCode], references: [code])
+}
+
+model ImportRun {
+  id           Int                @id @default(autoincrement())
+  startedAt    DateTime           @default(now())
+  files        Json
+  rowsRead     Int
+  rowsUpserted Int
+  issues       DataQualityIssue[]
+}
+
+model DataQualityIssue {
+  id       Int       @id @default(autoincrement())
+  runId    Int
+  code     String
+  severity String
+  detail   Json
+  run      ImportRun @relation(fields: [runId], references: [id])
+
+  @@index([runId, code])
+}
+
+model ActionItem {
+  id           Int      @id @default(autoincrement())
+  scopeType    String
+  scopeKey     String
+  month        String
+  title        String
+  ownerRole    String
+  priority     String
+  dueDate      DateTime @db.Date
+  status       String
+  linkedMetric String
+  linkedFactId String
+  createdBy    String
+}
+
+model ReportDraft {
+  id               Int      @id @default(autoincrement())
+  grantCode        String
+  month            String
+  mode             String
+  factSnapshot     Json
+  text             String
+  validationResult Json
+  createdAt        DateTime @default(now())
+}

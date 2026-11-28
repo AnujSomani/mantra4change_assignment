@@ -1,0 +1,5 @@
+{
+  "name": "@pbl/engine",
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,47 @@
+{
+  "name": "pbl-assistant",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w @pbl/web",
+    "dev:api": "node --watch --env-file-if-exists=.env --experimental-strip-types apps/api/src/index.ts",
+    "start": "node --env-file-if-exists=.env dist/api/apps/api/src/index.js",
+    "typecheck": "tsc --noEmit && npm run typecheck -w @pbl/web",
+    "build": "tsc -p apps/api/tsconfig.json && npm run build -w @pbl/web",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run build",
+    "db:validate": "prisma validate",
+    "db:generate": "prisma generate",
+    "db:check": "node --env-file-if-exists=.env --experimental-strip-types apps/api/scripts/check-db.ts",
+    "db:migrate": "prisma migrate deploy",
+    "seed": "node --env-file-if-exists=.env --experimental-strip-types apps/api/scripts/seed.ts",
+    "db:verify": "node --env-file-if-exists=.env --experimental-strip-types apps/api/scripts/verify.ts",
+    "test": "vitest run --pool=threads"
+  },
+  "overrides": {
+    "@prisma/config@7.10.1": {
+      "effect": "3.22.5"
+    }
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.2.4",
+    "@types/cors": "^2.8.19",
+    "@types/express": "5.0.3",
+    "@types/node": "22.15.30",
+    "@types/papaparse": "5.3.16",
+    "@types/supertest": "^7.2.1",
+    "prisma": "7.10.1",
+    "supertest": "^7.3.2",
+    "typescript": "5.8.3",
+    "vitest": "5.1.2"
+  }
+}
