@@ -27,7 +27,7 @@ const app = createApp(createRepository(db, dataRoot), {
   importKey: process.env.IMPORT_API_KEY,
   reviewAsOf: reviewAsOf ? date.parse(reviewAsOf) : undefined,
 });
-const server = app.listen(port, "127.0.0.1", () =>
+const server = app.listen(port, process.env.HOST ?? "127.0.0.1", () =>
   logger.info({ port }, "PBL API listening"),
 );
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
